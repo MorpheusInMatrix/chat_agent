@@ -2,12 +2,16 @@ import { MessageBubble } from "@/components/chat/message-bubble";
 
 export default function MessageBubbleTestPage() {
   return (
-    <main className="min-h-screen p-8 max-w-4xl mx-auto">
+    <main className="min-h-screen p-8 max-w-6xl mx-auto">
       <h1 className="text-2xl font-bold mb-8">MessageBubble 测试</h1>
 
-      <div className="space-y-4">
+      <div className="space-y-8">
         {/* 用户消息 */}
-        <MessageBubble role="user" content="你好，请帮我写一段 Python 代码" />
+        <MessageBubble
+          role="user"
+          content="你好，请帮我写一段 Python 代码"
+          align="left"
+        />
 
         {/* AI 回复 - 带代码 */}
         <MessageBubble
@@ -20,6 +24,7 @@ def hello():
 \`\`\`
 
 这段代码会输出 Hello World。`}
+          align="right"
         />
 
         {/* AI 回复 - 纯文本 */}

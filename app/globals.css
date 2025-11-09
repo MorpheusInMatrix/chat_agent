@@ -120,3 +120,48 @@
     @apply bg-background text-foreground;
   }
 }
+
+@keyframes colorFlow {
+  0%,
+  100% {
+    background-color: rgb(59, 130, 246); /* blue */
+    transform: translateY(0);
+  }
+  33% {
+    background-color: rgb(168, 85, 247); /* purple */
+    transform: translateY(-4px); /* 从 -8px 改为 -4px */
+  }
+  66% {
+    background-color: rgb(236, 72, 153); /* pink */
+    transform: translateY(0);
+  }
+}
+
+.animate-color-flow-1 {
+  animation: colorFlow 1.8s ease-in-out infinite;
+}
+
+.animate-color-flow-2 {
+  animation: colorFlow 1.8s ease-in-out infinite;
+  animation-delay: 0.3s;
+}
+
+.animate-color-flow-3 {
+  animation: colorFlow 1.8s ease-in-out infinite;
+  animation-delay: 0.6s;
+}
+
+.animate-color-flow-4 {
+  animation: colorFlow 1.8s ease-in-out infinite;
+  animation-delay: 0.9s;
+}
+
+.animate-color-flow-5 {
+  animation: colorFlow 1.8s ease-in-out infinite;
+  animation-delay: 1.2s;
+}
+
+.animate-color-flow-6 {
+  animation: colorFlow 1.8s ease-in-out infinite;
+  animation-delay: 1.5s;
+}

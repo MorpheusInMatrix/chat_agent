@@ -10,9 +10,13 @@ import type { Components } from "react-markdown";
 type MessageBubbleProps = {
   role: "user" | "assistant";
   content: string;
+  align?: "left" | "right"; // 新增：对齐方式
 };
 
-export function MessageBubble({ role, content }: MessageBubbleProps) {
+export function MessageBubble({ role, content, align }: MessageBubbleProps) {
+  // 如果没有指定 align，根据 role 自动判断
+  const alignment = align || (role === "user" ? "right" : "left");
+
   const components: Components = {
     code({ className, children, ...props }) {
       const match = /language-(\w+)/.exec(className || "");
@@ -39,8 +43,12 @@ export function MessageBubble({ role, content }: MessageBubbleProps) {
   };
 
   return (
-    <div className="flex gap-3 items-start">
-      <Avatar className="w-8 h-8">
+    <div
+      className={`flex gap-3 items-start ${
+        alignment === "right" ? "flex-row-reverse" : ""
+      }`}
+    >
+      <Avatar className="w-8 h-8 flex-shrink-0">
         <AvatarFallback>
           {role === "user" ? (
             <User className="w-4 h-4" />
@@ -50,7 +58,11 @@ export function MessageBubble({ role, content }: MessageBubbleProps) {
         </AvatarFallback>
       </Avatar>
 
-      <Card className={`flex-1 p-4 ${role === "assistant" ? "bg-muted" : ""}`}>
+      <Card
+        className={`flex-1 p-4 max-w-[80%] ${
+          role === "assistant" ? "bg-muted" : ""
+        }`}
+      >
         <div className="prose prose-sm dark:prose-invert max-w-none">
           <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
             {content}

@@ -4,6 +4,8 @@ import { Card } from "@/components/ui/card";
 export default function TestIndexPage() {
   const components = [
     { name: "MessageBubble", path: "/test/messagebubble" },
+    { name: "ChatInput", path: "/test/chatinput" },
+    { name: "LoadingIndicator", path: "/test/loadingindicator" },
     // 后面会添加更多...
   ];
 
