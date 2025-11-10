@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 
-export default function TestIndexPage() {
+export default function DemoIndexPage() {
   const components = [
-    { name: "MessageBubble", path: "/test/messagebubble" },
-    { name: "ChatInput", path: "/test/chatinput" },
-    { name: "LoadingIndicator", path: "/test/loadingindicator" },
+    { name: "MessageBubble", path: "/demo/messagebubble" },
+    { name: "ChatInput", path: "/demo/chatinput" },
+    { name: "LoadingIndicator", path: "/demo/loadingindicator" },
     // 后面会添加更多...
   ];
 
