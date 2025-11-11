@@ -6,6 +6,8 @@ export default function DemoIndexPage() {
     { name: "MessageBubble", path: "/demo/messagebubble" },
     { name: "ChatInput", path: "/demo/chatinput" },
     { name: "LoadingIndicator", path: "/demo/loadingindicator" },
+    { name: "MessageList", path: "/demo/messagelist" },
+    { name: "ChatContainer", path: "/demo/chatcontainer" },
     // 后面会添加更多...
   ];
 
