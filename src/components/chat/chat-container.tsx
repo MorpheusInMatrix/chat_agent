@@ -56,13 +56,42 @@ export function ChatContainer({
       wsClientRef.current = new WebSocketClient({
         onStatusChange: (status) => {
           setWsConnectionStatus(status);
+          // 当连接断开时，设置 loading 为 false
+          if (status === "disconnected") {
+            setIsLoading(false);
+          }
         },
         onMessage: (content) => {
-          const aiMessage: Message = {
-            role: "assistant",
-            content,
-          };
-          setMessages((prev) => [...prev, aiMessage]);
+          // 流式更新：每次收到片段都更新最后一条消息（应该是 assistant 消息）
+          // content 是累积的完整内容
+          setMessages((prev) => {
+            console.log("prev", prev);
+            const newMessages = [...prev];
+            const lastMessage = newMessages[newMessages.length - 1];
+            if (lastMessage && lastMessage.role === "assistant") {
+              // 创建新对象而不是修改现有对象
+              const updatedMessage = {
+                ...lastMessage,
+                content,
+              };
+              newMessages[newMessages.length - 1] = updatedMessage;
+              console.log("更新 assistant 消息:", updatedMessage);
+            } else {
+              // 如果没有 assistant 消息，创建一个（第一次收到片段时）
+              const newMessage = {
+                role: "assistant" as const,
+                content,
+              };
+              newMessages.push(newMessage);
+              console.log("创建新的 assistant 消息:", newMessage);
+              // 第一次收到消息时，隐藏 loading indicator
+              setIsLoading(false);
+            }
+            return newMessages;
+          });
+        },
+        onComplete: () => {
+          // 消息完成时，设置 loading 为 false
           setIsLoading(false);
         },
         onError: (error) => {
@@ -107,9 +136,11 @@ export function ChatContainer({
         setIsLoading(false);
       } else if (apiType === "websocket") {
         const wsClient = getOrCreateWebSocketClient();
+        // 不在这里创建占位消息，让 onMessage 回调在第一次收到片段时创建
         // sendMessage 会自动处理连接，无需手动检查
         await wsClient.sendMessage(userMessage.content, updatedMessages);
-        // WebSocket 的响应会在 onMessage 回调中处理，loading 状态也会在那里更新
+        // WebSocket 的响应会在 onMessage 回调中流式处理
+        // loading 状态会在连接关闭或错误时设置为 false
       }
     } catch (error) {
       console.error("发送消息错误:", error);
@@ -160,6 +191,7 @@ export function ChatContainer({
   };
 
   const connectionStatus = getConnectionStatusDisplay();
+  console.log("messages", messages);
 
   return (
     <div className="flex flex-col h-screen max-w-4xl mx-auto">

@@ -1,17 +1,20 @@
 import type { Message, WsConnectionStatus } from "../common";
 
 // 硬编码的 WebSocket URL
-const WEBSOCKET_URL = "ws://localhost:8080/ws";
+const WEBSOCKET_URL =
+  "wss://c05264f9p5.execute-api.us-east-1.amazonaws.com/default/";
 
 export type WebSocketCallbacks = {
   onStatusChange?: (status: WsConnectionStatus) => void;
-  onMessage?: (content: string) => void;
+  onMessage?: (content: string) => void; // 流式回调，每次收到片段都会调用，content 是累积的完整内容
+  onComplete?: () => void; // 消息完成时的回调
   onError?: (error: Error) => void;
 };
 
 export class WebSocketClient {
   private ws: WebSocket | null = null;
   private callbacks: WebSocketCallbacks;
+  private currentMessageBuffer: string = "";
 
   constructor(callbacks: WebSocketCallbacks = {}) {
     this.callbacks = callbacks;
@@ -50,14 +53,36 @@ export class WebSocketClient {
         // 设置长期的事件处理器
         this.ws.onmessage = (event) => {
           try {
-            const data = JSON.parse(event.data);
-            if (data.type === "response" && data.content) {
-              this.callbacks.onMessage?.(data.content);
+            // 尝试解析 JSON，如果失败则作为纯文本处理
+            let data: any;
+            try {
+              data = JSON.parse(event.data);
+              // 如果是 JSON 格式，检查是否有 content 字段
+              if (data.type === "response" && data.content) {
+                this.currentMessageBuffer += data.content;
+                // 每次收到片段都调用 onMessage，传递累积的完整内容
+                this.callbacks.onMessage?.(this.currentMessageBuffer);
+                // 如果消息完成，调用 onComplete 并清空缓冲区
+                if (data.done || data.finished) {
+                  this.callbacks.onComplete?.();
+                  this.currentMessageBuffer = "";
+                }
+              } else if (data.content) {
+                // 直接有 content 字段
+                this.currentMessageBuffer += data.content;
+                this.callbacks.onMessage?.(this.currentMessageBuffer);
+              }
+            } catch {
+              // 不是 JSON，作为纯文本片段处理
+              const text = event.data;
+              this.currentMessageBuffer += text;
+              // 每次收到片段都调用 onMessage，传递累积的完整内容
+              this.callbacks.onMessage?.(this.currentMessageBuffer);
             }
           } catch (error) {
-            console.error("解析 WebSocket 消息错误:", error);
+            console.error("处理 WebSocket 消息错误:", error);
             this.callbacks.onError?.(
-              error instanceof Error ? error : new Error("解析消息失败")
+              error instanceof Error ? error : new Error("处理消息失败")
             );
           }
         };
@@ -77,6 +102,13 @@ export class WebSocketClient {
         this.ws.onclose = () => {
           this.callbacks.onStatusChange?.("disconnected");
           console.log("WebSocket 连接已关闭");
+          // 连接关闭时，如果有未完成的消息，确保最后一次更新
+          if (this.currentMessageBuffer) {
+            this.callbacks.onMessage?.(this.currentMessageBuffer);
+            this.currentMessageBuffer = "";
+          }
+          // 连接关闭时，调用 onComplete 表示消息传输完成
+          this.callbacks.onComplete?.();
         };
 
         // 连接成功时 resolve Promise
@@ -128,9 +160,13 @@ export class WebSocketClient {
       throw new Error("WebSocket 未连接");
     }
 
+    // 清空之前的消息缓冲区
+    this.currentMessageBuffer = "";
+
     try {
       this.ws.send(
         JSON.stringify({
+          action: "stream_api",
           type: "message",
           content,
           messages,
